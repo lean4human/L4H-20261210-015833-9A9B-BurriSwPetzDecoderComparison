@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Equal fidelities can occur on other inputs, including the endpoint cases on page 9. A pair of strict witnesses suffices even in the presence of such ties.",
+      "clause": "opposite-strict-witnesses",
+      "conclusion": "The true branch gives Fpetz < Fsw and the false branch gives Fsw < Fpetz. Their conjunction refutes each proposed global weak ordering by a physical instance.",
+      "definitions": "Burri.comparisonWitness compares actions on physical matrices followed by the entanglement fidelity of the compositions with noise, in the order noise then decoder.",
+      "dependencies": "The two conjuncts depend on Data.Valid, the physical Kraus actions and Burri.fidelity. The decisive source coordinates are §3 C, Question 1, and §4, page 10.",
+      "hypotheses": "The witnesses satisfy Data.Valid and channel action equalities. The first output is Fin 1 and the second is Fin 2 × Fin 3, of cardinalities one and six.",
+      "nonvacuity": "Each witness carries an SVD yielding at least one admissible unitary. The quantified implication imposes the claimed strict inequality at that unitary.",
+      "quantifiers": "Each conjunct first chooses its own state, isometry, preparation and noise and Petz channels. Every admissible polar completion of those fixed data must then have an SW decoder with the prescribed action.",
+      "scope_and_credit": "Laura Burri posed the ordering question and reported three numerical settings. The two fixed witness consequences are credited to TrureTuring.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rank-deficient input states are part of Burri’s general domain. The chosen witnesses have full rank, which is sufficient for the two existential claims.",
+      "clause": "qubit-state-and-schmidt-coordinates",
+      "conclusion": "The partial trace over the reference of Burri.pure equals d.rho by reference_marginal. The diagonal positive-root vector has the same values for its reference marginal in the matched basis.",
+      "definitions": "Burri.A is Fin 2. Positivity, trace one and positive diagonal entries in the Schmidt coordinates encode a full-rank density on the channel input.",
+      "dependencies": "The density conditions use Mathlib complex matrix positivity and trace, with the root vector from Target lines 26–31 and Appendix A equation (A.1).",
+      "hypotheses": "Appendix A takes the reference dimension to be rank rho_A. Full rank on Fin 2 gives reference dimension two and permits the chosen Schmidt basis.",
+      "nonvacuity": "The documented forward and reverse input states have diagonal entries (2/3, 1/3) and (1/2, 1/2), respectively. Both are positive and normalized.",
+      "quantifiers": "Every witness uses its own qubit density matrix. The zero off-diagonal condition quantifies over distinct indices and strict positivity over both diagonal entries.",
+      "scope_and_credit": "The finite dimensional framework is Burri’s. The qubit and output size restrictions belong to the chosen formal witness statement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Unused environment directions are allowed. The Type B = Fin 1 instance retains two environment indices and the Type B = Fin 2 × Fin 3 instance retains twelve.",
+      "clause": "stinespring-noise",
+      "conclusion": "The amplitude applies the isometry on the channel factor of the canonical purification. Its sum against the conjugate amplitude over b gives the complementary marginal.",
+      "definitions": "The isometry is a complex matrix from A to B × E, with E = A × B as a basis index. Slicing at e gives the Kraus operator of the partial trace over E.",
+      "dependencies": "The coordinate definition uses Burri.vector, the environment abbreviation and the all-matrix Kraus equality. The source is Appendix A, page 11, after (A.1).",
+      "hypotheses": "Data.Valid requires d.isometryᴴ * d.isometry = 1. The full environment uses the copy of B from Appendix A even if the representation has redundant coordinates.",
+      "nonvacuity": "The fixed witnesses carry physical isometry identities and CPTP channels with the matching noise action, so the mathematical domain is actually inhabited.",
+      "quantifiers": "A witness fixes one isometry for its noise. The Kraus action equality in comparisonWitness is required on every matrix of the input system.",
+      "scope_and_credit": "The full environment convention is Burri’s explicit version of Schumacher and Westmoreland’s construction. Both chosen examples keep that convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Positive square roots are defined even for zero eigenvalues. The complement and source matrix may have kernels despite the full-rank channel output.",
+      "clause": "complement-and-source-matrix",
+      "conclusion": "The order of factors is the positive square root of sigma_R ⊗ sigma_E times the positive square root of sigma_RE, followed by ordinary transpose, as in (A.6).",
+      "definitions": "Complement sums amplitude times conjugate amplitude over B. Environment traces the reference out of Complement. The diagonal input density equals sigma_R in the matching Schmidt basis.",
+      "dependencies": "Appendix A equations (A.1)–(A.6) and the reference marginal identity determine the matrix. Target uses CFC.sqrt and Matrix.kronecker for the stated factors.",
+      "hypotheses": "The chosen Schmidt and environment eigenbases supply the coordinates for the ordinary transpose in Appendix A. Data.Valid imposes the environment diagonality and normalized input conditions.",
+      "nonvacuity": "The physical isometry and normalized input give complementary marginals of a genuine pure state. The square roots are therefore evaluated on positive semidefinite matrices.",
+      "quantifiers": "Once the witness and bases are fixed, sigma_RE, sigma_E and M are determined. All matrix entries use the full reference and environment indices.",
+      "scope_and_credit": "The matrix equals Burri’s Appendix A matrix in the selected bases. The transposed coordinates and full environment are kept in the formal target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The full copy system is retained even when the canonical purification has smaller support. The unitary is defined on the whole copy space.",
+      "clause": "sw-ancilla-and-purification",
+      "conclusion": "The resulting coefficient matrix is exactly CFC.sqrt d.complement, encoding the vector formed in (A.5) by applying the positive root to the unnormalized paired basis vector.",
+      "definitions": "The prepare entries insert the ancilla and preserve the physical B basis coordinate. The amplitude times the transpose of W times prepare is the coefficient matrix after the copy-system action.",
+      "dependencies": "Equations (A.4)–(A.5) and (A.8)–(A.10) give the canonical purification, unitary and physical preparation. Target fixes these before implementing the SW slices.",
+      "hypotheses": "The normalization sum is the ancilla norm squared. The two adjoint identities impose unitarity of W, and purification_identity imposes equation (A.9).",
+      "nonvacuity": "The two cited witness constructions supply normalized ancillas and unitaries satisfying the full preparation identity. The first takes W equal to the identity.",
+      "quantifiers": "Within each witness the ancilla is one fixed normalized vector and W is one fixed unitary chosen before the universal U quantifier.",
+      "scope_and_credit": "Burri specifies arbitrary but fixed preparation and a suitable W. The comparison uses the chosen physical preparations of the two formal witnesses.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every slice is retained even when it vanishes. The channel equality is on the complete B-system matrix algebra, with no restriction to a support subspace.",
+      "clause": "sw-action",
+      "conclusion": "The Kraus action from those slices equals the action of the SW decoder produced by (A.10)–(A.13), with domain B and codomain A.",
+      "definitions": "After applying U W to prepare, fixing the environment coordinate e leaves the A row, which is the sum over the Schmidt output basis in (A.11).",
+      "dependencies": "Appendix A equations (A.7) and (A.10)–(A.13), the Target Kraus sum at lines 60–62 and the action equality at lines 102–103 specify the map.",
+      "hypotheses": "The basis identification, normalized preparation, unitary W and unitary U are the physical hypotheses of the three operations in this decoder.",
+      "nonvacuity": "SVD makes the completion domain inhabited, and the fixed solution supplies CPTP channels with those slice actions in both witnesses.",
+      "quantifiers": "For each admissible U the witness supplies a CPTP decoder with the displayed action on every B-system matrix. Kraus indices run over the full environment.",
+      "scope_and_credit": "The decoder is Schumacher–Westmoreland in the explicit Appendix A form given by Burri. TrureTuring supplies the universal completion comparisons.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero singular values permit different unitary completions. The quantifier includes the entire kernel freedom and repeated singular values without assuming a chosen singular basis.",
+      "clause": "svd-and-polar-completions",
+      "conclusion": "Each admissible U is of the source form. Diagonalize P = M U as H diag(s) H† and use T = H† U† to recover an SVD with T† H† = U.",
+      "definitions": "In the Appendix A convention M = H diag(s) T, with unitary H and T and entrywise nonnegative s. For U = T† H† the product M U is positive semidefinite.",
+      "dependencies": "The SVD definition appears after (A.7). Target lines 89–103 implement its existence, the polar conditions and the universal decoder action.",
+      "hypotheses": "The equation U U† = I suffices for unitarity of a square matrix in these finite dimensions. PosSemidef is the matrix order condition on M U.",
+      "nonvacuity": "From the SVD recorded in Data.Valid, T† H† satisfies both hypotheses. Hence the strict comparisons cannot hold merely by having no admissible U.",
+      "quantifiers": "Each witness includes an SVD of its fixed M. The target subsequently quantifies over every square complex U satisfying both displayed constraints.",
+      "scope_and_credit": "Appendix A defines U from an SVD. The all-admissible formulation makes both examples independent of that choice within each fixed preparation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equation (2.11) covers singular outputs on their support. Full-rank outputs in the two witnesses eliminate extension choices from the comparison.",
+      "clause": "ordinary-petz-action",
+      "conclusion": "The decoder goes from B to A and uses rho_A as the reference state, as in Definition 3. It is the ordinary Petz channel named in Question 1.",
+      "definitions": "For Q = N(rho_A) its Kraus matrices are sqrt(rho_A) K_e† Q^(-1/2). Their action gives the Hilbert–Schmidt adjoint form of (2.11).",
+      "dependencies": "Equation (2.11) and Definition 3 fix the decoder. Target lines 93 and 96–99 enforce output full rank and physical channel identification.",
+      "hypotheses": "Data.Valid requires Q to be positive definite. This allows the inverse square root on all of B and makes the support-based formula a full-algebra channel here.",
+      "nonvacuity": "The fixed witness proof supplies positive definite outputs and CPTP Petz maps with the full Kraus action. Both are determined before choosing U.",
+      "quantifiers": "For each witness the ordinary Petz channel is chosen before U and its action equals the specified Kraus sum for every matrix on B.",
+      "scope_and_credit": "Burri uses the ordinary Petz map in the comparison. The fixed formal solution supplies the action identifications needed to cite it for this target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Purification invariance permits the positive-root purification. The real part keeps the matrix overlap real-valued and leaves its value unchanged for physical recovered states.",
+      "clause": "canonical-fidelity",
+      "conclusion": "The real part of the purified-state overlap is F_e, the square of the state fidelity in (2.8) and the overlap in (2.9), with composition as in (3.1).",
+      "definitions": "The reference-first vector has entry sqrt(rho) at the channel index and reference index in that order. Its rank-one matrix is tested against the recovered state.",
+      "dependencies": "The source definitions are §2 C and §3 equation (3.1). The implementation uses the positive root, vecMulVec and the unchanged reference indices in recovered.",
+      "hypotheses": "The density is positive with trace one and the required marginal. Only the channel factor is acted on, as expressed by the blockwise action on the last indices.",
+      "nonvacuity": "Each documented witness has a normalized reference vector and a trace-preserving composition, so both overlaps compare genuine physical recovered states.",
+      "quantifiers": "Within each witness both fidelity evaluations take the same input state and the same positive-root purification. The two witnesses can use distinct states.",
+      "scope_and_credit": "The fidelity convention comes from Burri’s cited equations. TrureTuring transports both strict inequalities to one canonical definition.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "856190406e8f68a603587fa84de9751eb86178fbad1cf99241f2e57566d6dfb5",
+  "repository": "lean4human/L4H-20261210-015833-9A9B-BurriSwPetzDecoderComparison",
+  "reviewer_operation": "site-review-Y5jw4ttEed9DBmrhYxIbX_rjJdRhyzrEn6MMX_MFzwE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README specifies two strict directions for the actual Appendix A SW and ordinary Petz decoders. The clauses cover the physical domains, reference and complementary marginals, matrix transpose and square roots, the fixed preparation and unitary, the SVD and all polar completions, both full-algebra actions, the common fidelity and both strict orders. These requirements reconcile with Question 1 in §3 C, its unrestricted restatement in §4, the cited fidelity equations, Definition 3 and Appendix A. The numerical findings on page 9 provide the paper’s partial answer. The fixed TrureTuring declaration supplies the distinct formal witnesses used for the complete ordering answer.",
+  "source_digest": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82",
+  "target_id": "proposition"
+}

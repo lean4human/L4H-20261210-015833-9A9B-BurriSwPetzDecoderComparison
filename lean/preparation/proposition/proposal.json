@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Show that neither decoder uniformly dominates the other. Exhibit one physical instance with\n$$\nF_e(\\rho_A,\\mathcal D^{\\mathrm P}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n<\nF_e(\\rho_A,\\mathcal D^{\\mathrm{SW}}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n$$\nand another with the reverse strict inequality. In each instance the inequality must hold for every admissible unitary polar completion in the chosen Appendix A construction.",
+      "id": "opposite-strict-witnesses",
+      "lean_fragment": "def Burri.comparisonWitness (B : Type) [Fintype B] [DecidableEq B] (swBetter : Bool) : Prop :=\n  ∃ (d : Burri.Data B) (noise : Burri.Channel Burri.A B) (petz : Burri.Channel B Burri.A),\n    d.Valid ∧\n    (∀ T, noise.action T = Burri.krausAction d.noiseKraus T) ∧\n    (∀ T, petz.action T = Burri.krausAction d.petzKraus T) ∧\n    ∀ U : Matrix (Burri.P B) (Burri.P B) ℂ, U * Uᴴ = 1 →\n      (d.sourceMatrix * U).PosSemidef →\n      ∃ sw : Burri.Channel B Burri.A,\n        (∀ T, sw.action T = Burri.krausAction (d.swKraus U) T) ∧\n        let Fsw := Burri.fidelity d.rho (fun T => sw.action (noise.action T))\n        let Fpetz := Burri.fidelity d.rho (fun T => petz.action (noise.action T))\n        if swBetter then Fpetz < Fsw else Fsw < Fpetz\n\n-- One physical instance in each strict direction rules out both uniform orderings.\ndef wishpool_target_prop : Prop :=\n  Burri.comparisonWitness (Fin 1) true ∧ Burri.comparisonWitness (Fin 2 × Fin 3) false",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The domain in the paper is all finite-dimensional density operators $\\rho_A$ and completely positive, trace-preserving noise channels $\\mathcal N_{A\\to B}$. The Lean target asks for two witnesses with full-rank qubit input states and output dimensions one and six. The two witnesses may use different input states and channels.",
+      "id": "qubit-state-and-schmidt-coordinates",
+      "lean_fragment": "structure Burri.Data.Valid {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) : Prop where\n  rho_positive : d.rho.PosSemidef\n  rho_trace : Matrix.trace d.rho = 1\n  rho_diagonal : ∀ i j, i ≠ j → d.rho i j = 0\n  rho_full_rank : ∀ i, 0 < (d.rho i i).re\n  reference_marginal : (fun i j => ∑ r : Burri.A, Burri.pure d.rho (r, i) (r, j)) = d.rho\n  physical_isometry : d.isometryᴴ * d.isometry = 1\n  environment_diagonal : ∀ e f, e ≠ f → d.environment e f = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In each witness, use a Stinespring isometry $V\\colon A\\to B\\otimes E$ with the full environment $E\\simeq A\\otimes B$.",
+      "id": "stinespring-noise",
+      "lean_fragment": "def Burri.Data.noiseKraus {B : Type} (d : Burri.Data B) (e : Burri.E B) :\n    Matrix B Burri.A ℂ :=\n  fun b i => d.isometry (b, e) i\n\nnoncomputable def Burri.Data.amplitude {B : Type} (d : Burri.Data B) : Matrix (Burri.P B) B ℂ :=\n  fun p b => ∑ i : Burri.A, Burri.vector d.rho (p.1, i) * d.isometry (b, p.2) i\n\nnoncomputable def Burri.Data.complement {B : Type} [Fintype B] (d : Burri.Data B) :\n    Matrix (Burri.P B) (Burri.P B) ℂ :=\n  fun p q => ∑ b : B, d.amplitude p b * star (d.amplitude q b)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Work in the Schmidt basis of the reference and an eigenbasis of the environment marginal. Write $\\sigma_{RE}$ for the complementary marginal of the purified output, and $\\sigma_R$ and $\\sigma_E$ for its marginals. Appendix A uses\n$$\nM=\\left((\\sigma_R\\otimes\\sigma_E)^{1/2}\\sigma_{RE}^{1/2}\\right)^{\\mathsf T}.\n$$",
+      "id": "complement-and-source-matrix",
+      "lean_fragment": "noncomputable def Burri.Data.amplitude {B : Type} (d : Burri.Data B) : Matrix (Burri.P B) B ℂ :=\n  fun p b => ∑ i : Burri.A, Burri.vector d.rho (p.1, i) * d.isometry (b, p.2) i\n\nnoncomputable def Burri.Data.complement {B : Type} [Fintype B] (d : Burri.Data B) :\n    Matrix (Burri.P B) (Burri.P B) ℂ :=\n  fun p q => ∑ b : B, d.amplitude p b * star (d.amplitude q b)\n\nnoncomputable def Burri.Data.environment {B : Type} [Fintype B] (d : Burri.Data B) :\n    Matrix (Burri.E B) (Burri.E B) ℂ :=\n  fun e f => ∑ r : Burri.A, d.complement (r, e) (r, f)\n\nnoncomputable def Burri.Data.sourceMatrix {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) : Matrix (Burri.P B) (Burri.P B) ℂ :=\n  (CFC.sqrt (Matrix.kronecker d.rho d.environment) * CFC.sqrt d.complement).transpose",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With the fixed unit ancilla and the unitary $W$ satisfying (A.9), use (A.10)–(A.13) for the physical SW channel.",
+      "id": "sw-ancilla-and-purification",
+      "lean_fragment": "  ancilla : ∃ a : Burri.A → Burri.A → ℂ,\n    (∑ r : Burri.A, ∑ i : Burri.A, star (a r i) * a r i) = 1 ∧\n    ∀ p b, d.prepare p b = if p.2.2 = b then a p.1 p.2.1 else 0\n  W_unitary : d.Wᴴ * d.W = 1 ∧ d.W * d.Wᴴ = 1\n  purification_identity : d.amplitude * (d.W * d.prepare).transpose = CFC.sqrt d.complement",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With the fixed unit ancilla and the unitary $W$ satisfying (A.9), use (A.10)–(A.13) for the physical SW channel.",
+      "id": "sw-action",
+      "lean_fragment": "noncomputable def Burri.Data.swKraus {B : Type} [Fintype B] (d : Burri.Data B)\n    (U : Matrix (Burri.P B) (Burri.P B) ℂ) (e : Burri.E B) : Matrix Burri.A B ℂ :=\n  ((U * d.W) * d.prepare).submatrix (fun k => (k, e)) id",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The unitary $U$ ranges over all complex matrices satisfying $UU^\\dagger=I$ and $MU\\succeq 0$. The witness includes a singular value decomposition of $M$ with nonnegative singular values.",
+      "id": "svd-and-polar-completions",
+      "lean_fragment": "  source_svd : ∃ H T : Matrix.unitaryGroup (Burri.P B) ℂ, ∃ s : Burri.P B → ℝ,\n    (∀ i, 0 ≤ s i) ∧\n    d.sourceMatrix = (H : Matrix (Burri.P B) (Burri.P B) ℂ) *\n      Matrix.diagonal (fun i => (s i : ℂ)) * T\n  output_full_rank : (Burri.krausAction d.noiseKraus d.rho).PosDef\n\ndef Burri.comparisonWitness (B : Type) [Fintype B] [DecidableEq B] (swBetter : Bool) : Prop :=\n  ∃ (d : Burri.Data B) (noise : Burri.Channel Burri.A B) (petz : Burri.Channel B Burri.A),\n    d.Valid ∧\n    (∀ T, noise.action T = Burri.krausAction d.noiseKraus T) ∧\n    (∀ T, petz.action T = Burri.krausAction d.petzKraus T) ∧\n    ∀ U : Matrix (Burri.P B) (Burri.P B) ℂ, U * Uᴴ = 1 →\n      (d.sourceMatrix * U).PosSemidef →\n      ∃ sw : Burri.Channel B Burri.A,\n        (∀ T, sw.action T = Burri.krausAction (d.swKraus U) T) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The ordinary Petz channel is the map from Definition 3 and (2.11) at $\\rho_A$. The witnesses have full-rank $\\mathcal N(\\rho_A)$.",
+      "id": "ordinary-petz-action",
+      "lean_fragment": "noncomputable def Burri.Data.petzKraus {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) (e : Burri.E B) : Matrix Burri.A B ℂ :=\n  let Q := Burri.krausAction d.noiseKraus d.rho\n  cfc Real.sqrt d.rho * (d.noiseKraus e)ᴴ * cfc (fun x : ℝ => (Real.sqrt x)⁻¹) Q",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The target computes both fidelities as the squared fidelity in (2.8), equivalently the pure-state overlap in (2.9), using the same positive-square-root purification within each instance.",
+      "id": "canonical-fidelity",
+      "lean_fragment": "noncomputable def Burri.vector (rho : Matrix Burri.A Burri.A ℂ) (p : Burri.A × Burri.A) : ℂ :=\n  cfc Real.sqrt rho p.2 p.1\n\nnoncomputable def Burri.pure (rho : Matrix Burri.A Burri.A ℂ) :\n    Matrix (Burri.A × Burri.A) (Burri.A × Burri.A) ℂ :=\n  Matrix.vecMulVec (Burri.vector rho) (star (Burri.vector rho))\n\nnoncomputable def Burri.fidelity (rho : Matrix Burri.A Burri.A ℂ)\n    (action : Matrix Burri.A Burri.A ℂ → Matrix Burri.A Burri.A ℂ) : ℝ :=\n  let v := Burri.vector rho\n  let T := Burri.pure rho\n  let recovered : Matrix (Burri.A × Burri.A) (Burri.A × Burri.A) ℂ :=\n    fun p q => action (fun i j => T (p.1, i) (q.1, j)) p.2 q.2\n  (star v ⬝ᵥ (recovered *ᵥ v)).re",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
+  "reading": {
+    "en": {
+      "contribution": "Compare the actual decoder compositions by the same entanglement fidelity within each instance. One full-rank qubit witness with one-dimensional output favors SW strictly, and another with six-dimensional output favors ordinary Petz strictly, for every admissible polar completion of its chosen Appendix A construction.",
+      "credit": "Laura Burri posed Question 1 in arXiv:2502.17411v1 and supplied the numerical comparisons. The SW and Petz constructions retain their original attribution. The fixed TrureTuring declaration and its supporting lemmas provide the two strict physical witnesses.",
+      "motivation": "Burri asks whether the Schumacher–Westmoreland or ordinary Petz decoder performs better in one-shot entanglement transmission. The three numerical families favor SW weakly and leave the unrestricted ordering question open in the cited version.",
+      "statement": "For finite-dimensional one-shot entanglement transmission, Burri's Question 1 asks which performs better, the Schumacher–Westmoreland (SW) decoder or the ordinary Petz decoder. Performance on an input density operator $\\rho_A$ and a noise channel $\\mathcal N_{A\\to B}$ is the entanglement fidelity $F_e(\\rho_A,\\mathcal D_{B\\to A}\\circ\\mathcal N_{A\\to B})$.\n\nShow that neither decoder uniformly dominates the other. Exhibit one physical instance with\n$$\nF_e(\\rho_A,\\mathcal D^{\\mathrm P}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n<\nF_e(\\rho_A,\\mathcal D^{\\mathrm{SW}}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n$$\nand another with the reverse strict inequality. In each instance the inequality must hold for every admissible unitary polar completion in the chosen Appendix A construction.",
+      "title": "Schumacher–Westmoreland versus Petz decoding in one-shot entanglement transmission"
+    },
+    "zh": {
+      "contribution": "两个满秩量子比特实例分别采用一维和六维输出。各实例在同一个正平方根纯化态上计算两种实际译码信道的纠缠保真度，并对所选附录 A 构造的每个合规极分解补全给出严格不等式。两个实例的严格方向相反。",
+      "credit": "Laura Burri 在 arXiv:2502.17411v1 提出第 1 问并给出三个数值比较。译码器沿用舒马赫–韦斯特摩兰和 Petz 的原有归属。TrureTuring 的固定声明及其辅助结果提供两个方向的形式化实例。",
+      "motivation": "Laura Burri 在第 1 问比较一次性纠缠传输中的舒马赫–韦斯特摩兰译码器和普通 Petz 译码器。论文的三个数值设置中 SW 的表现至少与普通 Petz 一样好，有限维全域的排序仍由第 4 节留作问题。",
+      "statement": "对于有限维的一次性纠缠传输，Burri 的第 1 问询问舒马赫–韦斯特摩兰（SW）译码器和普通 Petz 译码器哪一个表现更好。给定输入密度算子 $\\rho_A$ 和噪声信道 $\\mathcal N_{A\\to B}$，用纠缠保真度 $F_e(\\rho_A,\\mathcal D_{B\\to A}\\circ\\mathcal N_{A\\to B})$ 衡量译码表现。\n\n证明两种译码器各有严格优于另一种的实例，从而排除任一方在全域上的一致占优。给出一个满足\n$$\nF_e(\\rho_A,\\mathcal D^{\\mathrm P}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n<\nF_e(\\rho_A,\\mathcal D^{\\mathrm{SW}}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n$$\n的物理实例，再给出一个满足反向严格不等式的实例。对每个实例，不等式须对所选附录 A 构造中的每个允许的酉极分解补全成立。",
+      "title": "一次性纠缠传输中的舒马赫–韦斯特摩兰译码器与 Petz 译码器比较"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-015833-9A9B-BurriSwPetzDecoderComparison",
+  "review_scope": {
+    "boundary_cases": "The two choices put the Petz inverse square root on the entire output. Singular source matrices and all admissible kernel completions are covered, and other physical instances may have tied fidelities.",
+    "correspondence": {
+      "conclusion": "The two independent witnesses have opposite strict comparisons between the SW and ordinary Petz decoder fidelities. Each comparison is required for every admissible unitary completion of that witness.",
+      "correspondence": "The witness dimensions and state restrictions are a choice of physical examples inside the paper’s finite-dimensional domain. Refuting each uniform ordering requires one physical counterinstance to that ordering.",
+      "definitions": "Equations (2.8)–(2.9) and (3.1) specify the fidelity. Definition 3 and (2.11) give ordinary Petz. Appendix A (A.1)–(A.13) specifies the SW construction.",
+      "hypotheses": "Each witness has a full-rank qubit density, a physical isometry with full environment, fixed normalized preparation and W, a source SVD, and positive definite noise output.",
+      "reviewer": "site-review-Y5jw4ttEed9DBmrhYxIbX_rjJdRhyzrEn6MMX_MFzwE",
+      "scope": "This submission addresses the global ordering reading of Question 1. Question 2 on the SW lower bound, a closed form for exact SW fidelity, and the reflected-entropy questions have independent source coordinates.",
+      "source_statement": "Section 3 C, page 8, Question 1 asks which of the two actual decoders performs better. Section 4, page 10, explicitly leaves the unrestricted question open."
+    },
+    "dependencies": "Target imports Mathlib. The solution uses BurriDecoderComparison.result and the associated physical construction and canonical fidelity lemmas from TrureTuring revision 127a4c4469f9961df7d842b65d95551a569210a7.",
+    "domains": "The paper allows all finite-dimensional density operators and CPTP noise. The target chooses A = Fin 2, B = Fin 1 or Fin 2 × Fin 3, E = A × B, and full physical channel algebras.",
+    "nonvacuity": "In each witness an SVD M = H diag(s) T gives the admissible U = T† H†. The recorded physical states, channels, fixed preparations and SVDs provide witnesses to the outer existentials.",
+    "preparer": "site-publication-208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
+    "reviewer": "site-review-Y5jw4ttEed9DBmrhYxIbX_rjJdRhyzrEn6MMX_MFzwE",
+    "source_sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82",
+    "target_digest": "86891842cb430f33eeaeee17346f75972047b5ef897da5ed905c0a5429d1a29b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Laura Burri"
+    ],
+    "locator": "§3 C, Question 1, printed and PDF p. 8. See the three numerical settings on pp. 8–9 and the unrestricted question in §4, p. 10.",
+    "path": "README.md",
+    "prior_credit": "Laura Burri posed Question 1 and supplied three numerical comparisons in §3 C. The cited TrureTuring declaration gives two source instances with opposite strict inequalities in canonical entanglement fidelity, including the physical decoder action for every admissible complex polar completion.",
+    "revision": "208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
+    "sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82"
+  },
+  "source_digest": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82",
+  "sources": {
+    "README.md": {
+      "sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators CStarAlgebra ComplexOrder MatrixOrder Kronecker\nopen Matrix\n\nabbrev Burri.A := Fin 2\nabbrev Burri.E (B : Type) := Burri.A × B\nabbrev Burri.P (B : Type) := Burri.A × Burri.E B\n\nstructure Burri.Data (B : Type) where\n  rho : Matrix Burri.A Burri.A ℂ\n  isometry : Matrix (B × Burri.E B) Burri.A ℂ\n  prepare : Matrix (Burri.P B) B ℂ\n  W : Matrix (Burri.P B) (Burri.P B) ℂ\n\nstructure Burri.Channel (A B : Type) [Fintype A] [DecidableEq A]\n    [Fintype B] [DecidableEq B] where\n  cp : CompletelyPositiveMap (CStarMatrix A A ℂ) (CStarMatrix B B ℂ)\n  trace_preserving : ∀ T : CStarMatrix A A ℂ, Matrix.trace (cp T) = Matrix.trace T\n\nnoncomputable def Burri.Channel.action {A B : Type} [Fintype A] [DecidableEq A]\n    [Fintype B] [DecidableEq B] (channel : Burri.Channel A B) (T : Matrix A A ℂ) :\n    Matrix B B ℂ :=\n  CStarMatrix.ofMatrix.symm (channel.cp (CStarMatrix.ofMatrix T))\n\nnoncomputable def Burri.vector (rho : Matrix Burri.A Burri.A ℂ) (p : Burri.A × Burri.A) : ℂ :=\n  cfc Real.sqrt rho p.2 p.1\n\nnoncomputable def Burri.pure (rho : Matrix Burri.A Burri.A ℂ) :\n    Matrix (Burri.A × Burri.A) (Burri.A × Burri.A) ℂ :=\n  Matrix.vecMulVec (Burri.vector rho) (star (Burri.vector rho))\n\nnoncomputable def Burri.fidelity (rho : Matrix Burri.A Burri.A ℂ)\n    (action : Matrix Burri.A Burri.A ℂ → Matrix Burri.A Burri.A ℂ) : ℝ :=\n  let v := Burri.vector rho\n  let T := Burri.pure rho\n  let recovered : Matrix (Burri.A × Burri.A) (Burri.A × Burri.A) ℂ :=\n    fun p q => action (fun i j => T (p.1, i) (q.1, j)) p.2 q.2\n  (star v ⬝ᵥ (recovered *ᵥ v)).re\n\ndef Burri.Data.noiseKraus {B : Type} (d : Burri.Data B) (e : Burri.E B) :\n    Matrix B Burri.A ℂ :=\n  fun b i => d.isometry (b, e) i\n\nnoncomputable def Burri.Data.amplitude {B : Type} (d : Burri.Data B) : Matrix (Burri.P B) B ℂ :=\n  fun p b => ∑ i : Burri.A, Burri.vector d.rho (p.1, i) * d.isometry (b, p.2) i\n\nnoncomputable def Burri.Data.complement {B : Type} [Fintype B] (d : Burri.Data B) :\n    Matrix (Burri.P B) (Burri.P B) ℂ :=\n  fun p q => ∑ b : B, d.amplitude p b * star (d.amplitude q b)\n\nnoncomputable def Burri.Data.environment {B : Type} [Fintype B] (d : Burri.Data B) :\n    Matrix (Burri.E B) (Burri.E B) ℂ :=\n  fun e f => ∑ r : Burri.A, d.complement (r, e) (r, f)\n\nnoncomputable def Burri.Data.sourceMatrix {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) : Matrix (Burri.P B) (Burri.P B) ℂ :=\n  (CFC.sqrt (Matrix.kronecker d.rho d.environment) * CFC.sqrt d.complement).transpose\n\nnoncomputable def Burri.krausAction {I A B : Type} [Fintype I] [Fintype A]\n    (K : I → Matrix B A ℂ) (T : Matrix A A ℂ) : Matrix B B ℂ :=\n  ∑ i : I, K i * T * (K i)ᴴ\n\nnoncomputable def Burri.Data.petzKraus {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) (e : Burri.E B) : Matrix Burri.A B ℂ :=\n  let Q := Burri.krausAction d.noiseKraus d.rho\n  cfc Real.sqrt d.rho * (d.noiseKraus e)ᴴ * cfc (fun x : ℝ => (Real.sqrt x)⁻¹) Q\n\nnoncomputable def Burri.Data.swKraus {B : Type} [Fintype B] (d : Burri.Data B)\n    (U : Matrix (Burri.P B) (Burri.P B) ℂ) (e : Burri.E B) : Matrix Burri.A B ℂ :=\n  ((U * d.W) * d.prepare).submatrix (fun k => (k, e)) id\n\n-- These coordinates use the Schmidt basis and a full environment eigenbasis.\n-- A full-rank qubit state makes the reference dimension two.\nstructure Burri.Data.Valid {B : Type} [Fintype B] [DecidableEq B]\n    (d : Burri.Data B) : Prop where\n  rho_positive : d.rho.PosSemidef\n  rho_trace : Matrix.trace d.rho = 1\n  rho_diagonal : ∀ i j, i ≠ j → d.rho i j = 0\n  rho_full_rank : ∀ i, 0 < (d.rho i i).re\n  reference_marginal : (fun i j => ∑ r : Burri.A, Burri.pure d.rho (r, i) (r, j)) = d.rho\n  physical_isometry : d.isometryᴴ * d.isometry = 1\n  environment_diagonal : ∀ e f, e ≠ f → d.environment e f = 0\n  ancilla : ∃ a : Burri.A → Burri.A → ℂ,\n    (∑ r : Burri.A, ∑ i : Burri.A, star (a r i) * a r i) = 1 ∧\n    ∀ p b, d.prepare p b = if p.2.2 = b then a p.1 p.2.1 else 0\n  W_unitary : d.Wᴴ * d.W = 1 ∧ d.W * d.Wᴴ = 1\n  purification_identity : d.amplitude * (d.W * d.prepare).transpose = CFC.sqrt d.complement\n  source_svd : ∃ H T : Matrix.unitaryGroup (Burri.P B) ℂ, ∃ s : Burri.P B → ℝ,\n    (∀ i, 0 ≤ s i) ∧\n    d.sourceMatrix = (H : Matrix (Burri.P B) (Burri.P B) ℂ) *\n      Matrix.diagonal (fun i => (s i : ℂ)) * T\n  output_full_rank : (Burri.krausAction d.noiseKraus d.rho).PosDef\n\ndef Burri.comparisonWitness (B : Type) [Fintype B] [DecidableEq B] (swBetter : Bool) : Prop :=\n  ∃ (d : Burri.Data B) (noise : Burri.Channel Burri.A B) (petz : Burri.Channel B Burri.A),\n    d.Valid ∧\n    (∀ T, noise.action T = Burri.krausAction d.noiseKraus T) ∧\n    (∀ T, petz.action T = Burri.krausAction d.petzKraus T) ∧\n    ∀ U : Matrix (Burri.P B) (Burri.P B) ℂ, U * Uᴴ = 1 →\n      (d.sourceMatrix * U).PosSemidef →\n      ∃ sw : Burri.Channel B Burri.A,\n        (∀ T, sw.action T = Burri.krausAction (d.swKraus U) T) ∧\n        let Fsw := Burri.fidelity d.rho (fun T => sw.action (noise.action T))\n        let Fpetz := Burri.fidelity d.rho (fun T => petz.action (noise.action T))\n        if swBetter then Fpetz < Fsw else Fsw < Fpetz\n\n-- One physical instance in each strict direction rules out both uniform orderings.\ndef wishpool_target_prop : Prop :=\n  Burri.comparisonWitness (Fin 1) true ∧ Burri.comparisonWitness (Fin 2 × Fin 3) false\n",
+    "state": "preparing",
+    "target_digest": "86891842cb430f33eeaeee17346f75972047b5ef897da5ed905c0a5429d1a29b"
+  },
+  "target_id": "proposition"
+}
