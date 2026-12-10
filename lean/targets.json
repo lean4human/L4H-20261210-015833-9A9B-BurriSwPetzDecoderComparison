@@ -24,6 +24,30 @@
           "value": "两个严格反向的实例排除了有限维传输全域上的任一统一排序，说明两种译码器都可能占优。"
         }
       },
+      "review": {
+        "boundary_cases": "The two choices put the Petz inverse square root on the entire output. Singular source matrices and all admissible kernel completions are covered, and other physical instances may have tied fidelities.",
+        "correspondence": {
+          "conclusion": "The two independent witnesses have opposite strict comparisons between the SW and ordinary Petz decoder fidelities. Each comparison is required for every admissible unitary completion of that witness.",
+          "correspondence": "The witness dimensions and state restrictions are a choice of physical examples inside the paper’s finite-dimensional domain. Refuting each uniform ordering requires one physical counterinstance to that ordering.",
+          "definitions": "Equations (2.8)–(2.9) and (3.1) specify the fidelity. Definition 3 and (2.11) give ordinary Petz. Appendix A (A.1)–(A.13) specifies the SW construction.",
+          "hypotheses": "Each witness has a full-rank qubit density, a physical isometry with full environment, fixed normalized preparation and W, a source SVD, and positive definite noise output.",
+          "reviewer": "site-review-Y5jw4ttEed9DBmrhYxIbX_rjJdRhyzrEn6MMX_MFzwE",
+          "scope": "This submission addresses the global ordering reading of Question 1. Question 2 on the SW lower bound, a closed form for exact SW fidelity, and the reflected-entropy questions have independent source coordinates.",
+          "source_statement": "Section 3 C, page 8, Question 1 asks which of the two actual decoders performs better. Section 4, page 10, explicitly leaves the unrestricted question open."
+        },
+        "dependencies": "Target imports Mathlib. The solution uses BurriDecoderComparison.result and the associated physical construction and canonical fidelity lemmas from TrureTuring revision 127a4c4469f9961df7d842b65d95551a569210a7.",
+        "domains": "The paper allows all finite-dimensional density operators and CPTP noise. The target chooses A = Fin 2, B = Fin 1 or Fin 2 × Fin 3, E = A × B, and full physical channel algebras.",
+        "evidence": {
+          "audit_sha256": "5c83432f2ed64055bb76c8ca8c9f86059af39c2e112555da3943c82001d59383",
+          "owner_pull_request": 1,
+          "proposal_sha256": "856190406e8f68a603587fa84de9751eb86178fbad1cf99241f2e57566d6dfb5"
+        },
+        "nonvacuity": "In each witness an SVD M = H diag(s) T gives the admissible U = T† H†. The recorded physical states, channels, fixed preparations and SVDs provide witnesses to the outer existentials.",
+        "preparer": "site-publication-208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
+        "reviewer": "site-review-Y5jw4ttEed9DBmrhYxIbX_rjJdRhyzrEn6MMX_MFzwE",
+        "source_sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82",
+        "target_digest": "86891842cb430f33eeaeee17346f75972047b5ef897da5ed905c0a5429d1a29b"
+      },
       "source": {
         "authors": [
           "Laura Burri"
@@ -34,7 +58,7 @@
         "revision": "208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
         "sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "86891842cb430f33eeaeee17346f75972047b5ef897da5ed905c0a5429d1a29b"
     }
   }
