@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-015833-9A9B-BurriSwPetzDecoderComparison",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For finite-dimensional one-shot entanglement transmission, Burri's Question 1 asks which performs better, the Schumacher–Westmoreland (SW) decoder or the ordinary Petz decoder. Performance on an input density operator $\\rho_A$ and a noise channel $\\mathcal N_{A\\to B}$ is the entanglement fidelity $F_e(\\rho_A,\\mathcal D_{B\\to A}\\circ\\mathcal N_{A\\to B})$.\n\nShow that neither decoder uniformly dominates the other. Exhibit one physical instance with\n$$\nF_e(\\rho_A,\\mathcal D^{\\mathrm P}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n<\nF_e(\\rho_A,\\mathcal D^{\\mathrm{SW}}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n$$\nand another with the reverse strict inequality. In each instance the inequality must hold for every admissible unitary polar completion in the chosen Appendix A construction.",
+          "title": "Schumacher–Westmoreland versus Petz decoding in one-shot entanglement transmission",
+          "value": "Opposite strict examples settle the uniform ordering question over all finite-dimensional transmission instances and show that the performance advantage can go in either direction."
+        },
+        "zh": {
+          "statement": "对于有限维的一次性纠缠传输，Burri 的第 1 问询问舒马赫–韦斯特摩兰（SW）译码器和普通 Petz 译码器哪一个表现更好。给定输入密度算子 $\\rho_A$ 和噪声信道 $\\mathcal N_{A\\to B}$，用纠缠保真度 $F_e(\\rho_A,\\mathcal D_{B\\to A}\\circ\\mathcal N_{A\\to B})$ 衡量译码表现。\n\n证明两种译码器各有严格优于另一种的实例，从而排除任一方在全域上的一致占优。给出一个满足\n$$\nF_e(\\rho_A,\\mathcal D^{\\mathrm P}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n<\nF_e(\\rho_A,\\mathcal D^{\\mathrm{SW}}_{B\\to A}\\circ\\mathcal N_{A\\to B})\n$$\n的物理实例，再给出一个满足反向严格不等式的实例。对每个实例，不等式须对所选附录 A 构造中的每个允许的酉极分解补全成立。",
+          "title": "一次性纠缠传输中的舒马赫–韦斯特摩兰译码器与 Petz 译码器比较",
+          "value": "两个严格反向的实例排除了有限维传输全域上的任一统一排序，说明两种译码器都可能占优。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Laura Burri"
+        ],
+        "locator": "§3 C, Question 1, printed and PDF p. 8. See the three numerical settings on pp. 8–9 and the unrestricted question in §4, p. 10.",
+        "path": "README.md",
+        "prior_credit": "Laura Burri posed Question 1 and supplied three numerical comparisons in §3 C. The cited TrureTuring declaration gives two source instances with opposite strict inequalities in canonical entanglement fidelity, including the physical decoder action for every admissible complex polar completion.",
+        "revision": "208d6bdcf0be7bf4067c7af1599f0220c7b0f0e5",
+        "sha256": "f55730b679c675dcc9daa2d91178eddc1de920fe50bf17a3fcfe669b4ea6ef82"
+      },
+      "state": "preparing",
+      "target_digest": "86891842cb430f33eeaeee17346f75972047b5ef897da5ed905c0a5429d1a29b"
+    }
+  }
 }
