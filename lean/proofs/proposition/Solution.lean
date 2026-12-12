@@ -31,9 +31,11 @@ private noncomputable def BurriProof.forwardData : Burri.Data BurriReplacementDe
 private theorem BurriProof.forward_amplitude :
     BurriProof.forwardData.amplitude =
       (fun p b => BurriReplacementDecoder.sigmaVector p.1 b p.2) := by
-  change (fun p b => ∑ i : Burri.A,
+  funext p b
+  change (∑ i : Burri.A,
     CanonicalEntanglementFidelity.vector BurriReplacementDecoder.rho (p.1, i) *
-      BurriReplacementDecoder.V (b, p.2) i) = _
+      BurriReplacementDecoder.V (b, p.2) i) =
+    BurriReplacementDecoder.sigmaVector p.1 b p.2
   rw [BurriDecoderComparison.forward_vector] <;> rfl
 
 private theorem BurriProof.forward_complement :
@@ -45,7 +47,7 @@ private theorem BurriProof.forward_complement :
 private theorem BurriProof.forward_environment :
     BurriProof.forwardData.environment = BurriReplacementDecoder.sigmaE := by
   have hm := BurriReplacementDecoder.physical_marginals
-  change (fun e f => ∑ r : Burri.A, BurriProof.forwardData.complement (r, e) (r, f)) = _
+  change partialTraceLeft BurriProof.forwardData.complement = BurriReplacementDecoder.sigmaE
   rw [BurriProof.forward_complement, ← hm.1] <;> exact hm.2.2
 
 private theorem BurriProof.forward_root :
@@ -82,8 +84,10 @@ private theorem BurriProof.forward_valid
     rw [BurriProof.forward_environment]
     simp [BurriReplacementDecoder.sigmaE, Matrix.diagonal_apply, hef]
   · refine ⟨fun r i => BurriReplacementDecoder.psi (r, (i, 0)), ?_, ?_⟩
-    · simpa only [Fintype.sum_prod_type, Fin.sum_univ_one]
-        using BurriReplacementDecoder.psi_normalized
+    · have hnorm : (∑ p : BurriReplacementDecoder.P,
+          star (BurriReplacementDecoder.psi p) * BurriReplacementDecoder.psi p) = 1 :=
+        BurriReplacementDecoder.psi_normalized
+      simpa only [Fintype.sum_prod_type, Fin.sum_univ_one] using hnorm
     · rintro ⟨r, i, b'⟩ b
       have hb : b = 0 := Subsingleton.elim _ _
       have hb' : b' = 0 := Subsingleton.elim _ _
