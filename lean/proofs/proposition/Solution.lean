@@ -1,4 +1,4 @@
--- trureturing-ref: 127a4c4469f9961df7d842b65d95551a569210a7
+-- trureturing-ref: 15bf71f93a0058651143c8fba8900e492c98cdc0
 import Target
 import D5.S3.Quantum.Recovery.BurriDecoderComparison
 
@@ -40,9 +40,13 @@ private theorem BurriProof.forward_amplitude :
 
 private theorem BurriProof.forward_complement :
     BurriProof.forwardData.complement = BurriReplacementDecoder.X := by
-  simpa only [Burri.Data.complement, BurriProof.forward_amplitude,
-    BurriReplacementDecoder.physicalState, Matrix.vecMulVec_apply, Pi.star_apply]
-    using BurriReplacementDecoder.physical_marginals.1
+  ext p q
+  have h := congrFun (congrFun BurriReplacementDecoder.physical_marginals.1 p) q
+  change (∑ b : BurriReplacementDecoder.B, BurriProof.forwardData.amplitude p b *
+    star (BurriProof.forwardData.amplitude q b)) = BurriReplacementDecoder.X p q
+  rw [BurriProof.forward_amplitude]
+  simpa only [BurriReplacementDecoder.physicalState, Matrix.vecMulVec_apply, Pi.star_apply]
+    using h
 
 private theorem BurriProof.forward_environment :
     BurriProof.forwardData.environment = BurriReplacementDecoder.sigmaE := by
@@ -107,8 +111,10 @@ private theorem BurriProof.forward_valid
       (fun z => BurriReplacementDecoder.sigmaVector p.1 0 p.2 *
         BurriReplacementDecoder.psi z)) q at h
     rw [BurriReplacementDecoder.W, Matrix.one_mulVec] at h
-    simpa only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one,
-      BurriReplacementDecoder.prepare] using h.symm
+    change (∑ b : BurriReplacementDecoder.B, BurriReplacementDecoder.sigmaVector p.1 b p.2 *
+      BurriReplacementDecoder.psi q) = BurriReplacementDecoder.X p q
+    rw [Fin.sum_univ_one]
+    exact h.symm
   · rw [BurriProof.forward_matrix]
     obtain ⟨H, T, s, hs, hm, _⟩ := BurriReplacementDecoder.source_svd
     exact ⟨H, T, s, hs, hm⟩
@@ -130,13 +136,15 @@ private theorem BurriProof.reverse_amplitude :
 
 private theorem BurriProof.reverse_complement :
     BurriProof.reverseData.complement = BurriReverseSource.X := by
-  simp only [Burri.Data.complement, BurriProof.reverse_amplitude, BurriReverseSource.X,
-    BurriReverseSource.physicalState, partialTraceLeft, Matrix.vecMulVec_apply, Pi.star_apply]
+  unfold Burri.Data.complement
+  rw [BurriProof.reverse_amplitude]
+  rfl
 
 private theorem BurriProof.reverse_environment :
     BurriProof.reverseData.environment = BurriReverseSource.sigmaE := by
-  simpa only [Burri.Data.environment, BurriProof.reverse_complement, partialTraceLeft]
-    using BurriReverseSource.physical_marginals.2
+  change partialTraceLeft BurriProof.reverseData.complement = BurriReverseSource.sigmaE
+  rw [BurriProof.reverse_complement]
+  exact BurriReverseSource.physical_marginals.2
 
 private theorem BurriProof.reverse_matrix :
     BurriProof.reverseData.sourceMatrix = BurriReverseSource.M := by
@@ -160,8 +168,11 @@ private theorem BurriProof.reverse_valid
     rw [BurriProof.reverse_environment]
     simp [BurriReverseSource.sigmaE, Matrix.diagonal_apply, hef]
   · exact ⟨BurriReverseDecoder.ancilla, BurriReverseCompletion.ancilla_normalized, fun _ _ => rfl⟩
-  · simpa only [BurriProof.reverse_amplitude, BurriProof.reverse_complement, BurriProof.reverseData]
-      using BurriReverseCompletion.source_purification_identity
+  · change BurriProof.reverseData.amplitude *
+      (BurriReverseDecoder.W * BurriReverseDecoder.prepare).transpose =
+        CFC.sqrt BurriProof.reverseData.complement
+    rw [BurriProof.reverse_amplitude, BurriProof.reverse_complement]
+    exact BurriReverseCompletion.source_purification_identity
   · rw [BurriProof.reverse_matrix]
     obtain ⟨H, T, s, hs, hm, _⟩ := BurriReverseCompletion.full_source_svd
     exact ⟨H, T, s, hs, hm⟩
